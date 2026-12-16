@@ -11,8 +11,8 @@ public class ballScript : MonoBehaviour
     [Header("Technical")]
     PlayerItem pi;
     public Rigidbody rb;
-    public PhysicMaterial basePhyMat;
-    PhysicMaterial phyMat;
+    public PhysicsMaterial basePhyMat;
+    PhysicsMaterial phyMat;
     Collider myCollider;
     public enum State { idle, flying, rolling}
     public State curState = State.idle;
@@ -54,18 +54,18 @@ public class ballScript : MonoBehaviour
         myCollider = GetComponent<Collider>();
 
         //Build New PhysicsMaterial
-        phyMat = new PhysicMaterial();
+        phyMat = new PhysicsMaterial();
         phyMat.dynamicFriction = 0;
         phyMat.staticFriction = 0;
         phyMat.bounciness = bounce;
-        phyMat.frictionCombine = PhysicMaterialCombine.Minimum;
+        phyMat.frictionCombine = PhysicsMaterialCombine.Minimum;
         phyMat.bounceCombine = basePhyMat.bounceCombine;
         phyMat.name = "Ball_Instance";
 
         //Setup RigidBody For A Clean Slate.
         rb.mass = mass;
-        rb.drag = 0f;
-        rb.angularDrag = 0.05f;
+        rb.linearDamping = 0f;
+        rb.angularDamping = 0.05f;
         rb.useGravity = false;
         rb.isKinematic = false;
 
@@ -75,7 +75,7 @@ public class ballScript : MonoBehaviour
     public void PrepareForLaunch()
     {
         if (rb.isKinematic) { return; }
-        rb.velocity = Vector3.zero;
+        rb.linearVelocity = Vector3.zero;
         rb.isKinematic = true;
     }
     public void Launch(float force, Vector3 forceDir)
@@ -122,22 +122,22 @@ public class ballScript : MonoBehaviour
     void ManagePhysics()
     {
         //Gravity
-        rb.velocity += Physics.gravity * Time.deltaTime;
+        rb.linearVelocity += Physics.gravity * Time.deltaTime;
 
         //Drag
-        rb.velocity /= 1 + ((airDrag * Time.deltaTime) / mass);
+        rb.linearVelocity /= 1 + ((airDrag * Time.deltaTime) / mass);
 
         //Friction
         float frictionMod;
         if (onGround)
         {
-            switch (rb.velocity.magnitude)
+            switch (rb.linearVelocity.magnitude)
             {
-                case < 0.3f: rb.velocity = Vector3.zero; curState = State.idle; return;
-                case < 1f: frictionMod = 4f + (rb.velocity.magnitude / 0.5f); break;
+                case < 0.3f: rb.linearVelocity = Vector3.zero; curState = State.idle; return;
+                case < 1f: frictionMod = 4f + (rb.linearVelocity.magnitude / 0.5f); break;
                 default: frictionMod = 2f; break;
             }
-            rb.velocity /= 1 + ((friction * frictionMod * Time.deltaTime) / mass);
+            rb.linearVelocity /= 1 + ((friction * frictionMod * Time.deltaTime) / mass);
         }
         
     }

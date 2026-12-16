@@ -123,10 +123,10 @@ public class PlayerMovement : MonoBehaviour
         CameraMove();
 
         //UpdateState
-        if (onGround && rb.velocity.magnitude < 0.1f) { pInput.curState = PlayerInput.State.idle; }
+        if (onGround && rb.linearVelocity.magnitude < 0.1f) { pInput.curState = PlayerInput.State.idle; }
         else if (onGround && timeSinceLastJump < 0.25f) { pInput.curState = PlayerInput.State.jumping; }
         else if (sliding) { pInput.curState = PlayerInput.State.sliding; }
-        else if (inputDir != Vector3.zero && sprinting && rb.velocity.magnitude > 3) { pInput.curState = PlayerInput.State.sprinting; }
+        else if (inputDir != Vector3.zero && sprinting && rb.linearVelocity.magnitude > 3) { pInput.curState = PlayerInput.State.sprinting; }
         else if (inputDir != Vector3.zero) { pInput.curState = PlayerInput.State.moving; }
     }
     void Move()
@@ -141,10 +141,10 @@ public class PlayerMovement : MonoBehaviour
     }
     void Turn()
     {
-        if(rb.velocity != Vector3.zero)
+        if(rb.linearVelocity != Vector3.zero)
         {
             Quaternion curRotation = mesh.rotation;
-            Vector3 flatVel = new Vector3(rb.velocity.x, 0, rb.velocity.z);
+            Vector3 flatVel = new Vector3(rb.linearVelocity.x, 0, rb.linearVelocity.z);
             if(flatVel != Vector3.zero)
             {
                 mesh.rotation = Quaternion.LookRotation(flatVel);
@@ -180,11 +180,11 @@ public class PlayerMovement : MonoBehaviour
     }
     void Jump()
     {
-        if (jumpsLeft > 0 && (timeSinceLastJump > 0.25f || rb.velocity.y < 0))
+        if (jumpsLeft > 0 && (timeSinceLastJump > 0.25f || rb.linearVelocity.y < 0))
         {
             timeSinceLastJump = 0f;
             jumpsLeft -= 1;
-            if(rb.velocity.y < 0) { rb.velocity += Vector3.up * -rb.velocity.y; }
+            if(rb.linearVelocity.y < 0) { rb.linearVelocity += Vector3.up * -rb.linearVelocity.y; }
             rb.AddForce(transform.up * jumpHeight, ForceMode.Force);
         }
     }
@@ -199,10 +199,10 @@ public class PlayerMovement : MonoBehaviour
         if (sliding) { actingFriction = ((friction - 1f) / 4f) + 1f; }
         if (onGround)
         {
-            Vector3 flatVel = new Vector3(rb.velocity.x, 0, rb.velocity.z);
+            Vector3 flatVel = new Vector3(rb.linearVelocity.x, 0, rb.linearVelocity.z);
             if (inputDir == Vector3.zero && !sliding) { flatVel = flatVel / (friction * 4 * (1 + Time.deltaTime)); rb.useGravity = false; } else { rb.useGravity = true; }
             flatVel = flatVel / (friction * (1 + Time.deltaTime));
-            rb.velocity = new Vector3(flatVel.x, rb.velocity.y / (1 + Time.deltaTime), flatVel.z);
+            rb.linearVelocity = new Vector3(flatVel.x, rb.linearVelocity.y / (1 + Time.deltaTime), flatVel.z);
         }
         else { rb.useGravity = true; }
     }

@@ -279,12 +279,12 @@ public class PlayerUI : MonoBehaviour
     void UpdateSpecUI()
     {
         ballPointer.SetActive(false);
-        int roundedVel = Mathf.FloorToInt(pInput.launchedBall.rb.velocity.magnitude);
+        int roundedVel = Mathf.FloorToInt(pInput.launchedBall.rb.linearVelocity.magnitude);
         switch (roundedVel)
         {
             case < 1: ballVelocityText.text = "Velocity : <1"; break;
             default: ballVelocityText.text = "Velocity : " + roundedVel; break;
-        } if (pInput.launchedBall.rb.velocity.magnitude == 0) { ballVelocityText.text = "Velocity : STOPPED"; }
+        } if (pInput.launchedBall.rb.linearVelocity.magnitude == 0) { ballVelocityText.text = "Velocity : STOPPED"; }
         foreach (ShotType st in shotTypes) { st.textObj.SetActive(false); }
         curShotType.textObj.SetActive(true);
         if (shotTypeFadeTimer > 0) { shotTypeFadeTimer -= Time.deltaTime; }

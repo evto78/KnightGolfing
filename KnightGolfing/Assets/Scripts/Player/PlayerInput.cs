@@ -114,7 +114,7 @@ public class PlayerInput : MonoBehaviour
         pMvt.actingCamOffset = pMvt.camOffset + new Vector3(pMvt.mainCam.transform.right.x, 0, pMvt.mainCam.transform.right.z);
         pMvt.PauseProcedural();
         anim.enabled = true;
-        pMvt.rb.velocity /= 4f;
+        pMvt.rb.linearVelocity /= 4f;
         chargeAmt = 0f;
 
         if (launchedBall == null) //no ball
@@ -176,7 +176,7 @@ public class PlayerInput : MonoBehaviour
         sCam.enabled = true;
         Vector3 spectatingOffset = sCam.transform.forward * -6f;
         sCam.transform.position = Vector3.Lerp(sCam.transform.position, launchedBall.transform.position + spectatingOffset, Time.deltaTime * 4f);
-        sCam.fieldOfView = Mathf.Lerp(pMvt.minMaxSpectatingFOV.x, pMvt.minMaxSpectatingFOV.y, Mathf.Clamp(launchedBall.rb.velocity.magnitude / 100f, 0.1f, 1f));
+        sCam.fieldOfView = Mathf.Lerp(pMvt.minMaxSpectatingFOV.x, pMvt.minMaxSpectatingFOV.y, Mathf.Clamp(launchedBall.rb.linearVelocity.magnitude / 100f, 0.1f, 1f));
 
         switch (launchedBall.curState)
         {
@@ -188,12 +188,12 @@ public class PlayerInput : MonoBehaviour
         if (Input.GetKey(KeyCode.A))
         {
             Rigidbody rb = launchedBall.GetComponent<Rigidbody>();
-            rb.velocity = Quaternion.Euler(0, -turnPower, 0) * rb.velocity;
+            rb.linearVelocity = Quaternion.Euler(0, -turnPower, 0) * rb.linearVelocity;
         }
         if (Input.GetKey(KeyCode.D))
         {
             Rigidbody rb = launchedBall.GetComponent<Rigidbody>();
-            rb.velocity = Quaternion.Euler(0, turnPower, 0) * rb.velocity;
+            rb.linearVelocity = Quaternion.Euler(0, turnPower, 0) * rb.linearVelocity;
         }
     }
     void ReturnToMovement()
